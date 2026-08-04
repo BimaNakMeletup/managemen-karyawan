@@ -51,9 +51,16 @@
             font-size: 11px;
             color: #666;
         }
+        @page {
+            size: auto;
+            margin: 15mm;
+        }
         @media print {
+            body {
+                margin: 0;
+            }
             .no-print {
-                display: none;
+                display: none !important;
             }
         }
     </style>

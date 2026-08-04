@@ -70,9 +70,19 @@ class KaryawanController extends Controller
     {
         try {
             $this->karyawanService->deleteKaryawan($id);
-            return response()->json(['success' => true, 'message' => 'Data karyawan berhasil dihapus.']);
+            return response()->json(['success' => true, 'message' => 'Data karyawan berhasil dihapus (Soft Delete).']);
         } catch (Exception $e) {
             return response()->json(['success' => false, 'message' => 'Gagal menghapus karyawan: ' . $e->getMessage()], 500);
+        }
+    }
+
+    public function restore($id)
+    {
+        try {
+            $this->karyawanService->restoreKaryawan($id);
+            return response()->json(['success' => true, 'message' => 'Data karyawan berhasil dikembalikan.']);
+        } catch (Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Gagal mengembalikan karyawan: ' . $e->getMessage()], 500);
         }
     }
 

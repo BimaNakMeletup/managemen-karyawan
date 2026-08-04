@@ -88,11 +88,20 @@ class KaryawanService
     {
         DB::beginTransaction();
         try {
-            $karyawan = $this->karyawanRepo->find($id);
-            if ($karyawan->foto && Storage::disk('public')->exists($karyawan->foto)) {
-                Storage::disk('public')->delete($karyawan->foto);
-            }
             $result = $this->karyawanRepo->delete($id);
+            DB::commit();
+            return $result;
+        } catch (Exception $e) {
+            DB::rollback();
+            throw $e;
+        }
+    }
+
+    public function restoreKaryawan($id)
+    {
+        DB::beginTransaction();
+        try {
+            $result = $this->karyawanRepo->restore($id);
             DB::commit();
             return $result;
         } catch (Exception $e) {
@@ -107,6 +116,7 @@ class KaryawanService
         $start = (int) $request->input('start', 0);
         $length = (int) $request->input('length', 10);
         $searchValue = $request->input('search.value', '');
+        $status = $request->input('status', 'active');
 
         $columns = ['id', 'nip', 'nama', 'email', 'jabatan', 'departemen_id', 'created_at'];
         $orderColumnIndex = $request->input('order.0.column', 0);
@@ -114,34 +124,56 @@ class KaryawanService
         $orderDir = $request->input('order.0.dir', 'desc');
 
         $totalRecords = \App\Model\T_Karyawan::count();
+        $trashedCount = \App\Model\T_Karyawan::onlyTrashed()->count();
 
-        $query = $this->karyawanRepo->getDatatableQuery($searchValue, $orderColumn, $orderDir);
+        $query = $this->karyawanRepo->getDatatableQuery($searchValue, $orderColumn, $orderDir, $status);
         $filteredRecords = $query->count();
 
         $data = $query->skip($start)->take($length)->get();
 
         $formattedData = $data->map(function ($item) {
             $fotoUrl = $item->foto ? asset('storage/' . $item->foto) : 'https://ui-avatars.com/api/?name=' . urlencode($item->nama) . '&color=4F46E5&background=E0E7FF';
+            $namaEscaped = e($item->nama);
+            $deptName = $item->departemen ? e($item->departemen->nama_departemen) : '-';
+            $isTrashed = $item->trashed();
+
+            if ($isTrashed) {
+                $actionButtons = '
+                    <button type="button" class="btn btn-outline-success btn-sm btn-icon rounded-pill shadow-sm px-2.5 py-1 btn-restore-karyawan" data-id="' . $item->id . '" data-nama="' . $namaEscaped . '" data-popup="tooltip" title="Kembalikan Data">
+                        <i class="icon-undo2 mr-1"></i> Restore
+                    </button>
+                ';
+            } else {
+                $actionButtons = '
+                    <div class="d-inline-flex">
+                        <a href="' . route('karyawan.edit', $item->id) . '" class="btn btn-outline-primary btn-sm btn-icon rounded-pill mr-1 shadow-sm px-2.5 py-1" data-popup="tooltip" title="Edit Data">
+                            <i class="icon-pencil7 mr-1"></i> Edit
+                        </a>
+                        <button type="button" class="btn btn-outline-danger btn-sm btn-icon rounded-pill shadow-sm px-2.5 py-1 btn-delete-karyawan" data-id="' . $item->id . '" data-nama="' . $namaEscaped . '" data-popup="tooltip" title="Hapus Data">
+                            <i class="icon-trash mr-1"></i> Hapus
+                        </button>
+                    </div>
+                ';
+            }
 
             return [
                 'id' => $item->id,
-                'nip' => e($item->nip),
-                'nama' => e($item->nama),
-                'email' => e($item->email),
-                'jabatan' => e($item->jabatan),
-                'departemen' => e($item->departemen ? $item->departemen->nama_departemen : '-'),
-                'foto' => '<img src="' . $fotoUrl . '" class="rounded-circle" width="40" height="40" style="object-fit:cover;" alt="Foto">',
-                'action' => '
-                    <a href="' . route('karyawan.edit', $item->id) . '" class="btn btn-primary btn-sm mr-1"><i class="icon-pencil7 mr-1"></i> Edit</a>
-                    <button type="button" onclick="deleteKaryawan(' . $item->id . ')" class="btn btn-danger btn-sm"><i class="icon-trash mr-1"></i> Hapus</button>
-                '
+                'nip' => '<span class="badge badge-light text-primary font-weight-bold p-2" style="font-family: SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size: 12px; letter-spacing: 0.5px;">' . e($item->nip) . '</span>',
+                'nama' => '<div class="font-weight-semibold text-dark">' . $namaEscaped . ($isTrashed ? ' <span class="badge badge-danger ml-1">Soft Deleted</span>' : '') . '</div>',
+                'email' => '<a href="mailto:' . e($item->email) . '" class="text-secondary"><i class="icon-mail5 mr-1 font-size-xs text-muted"></i>' . e($item->email) . '</a>',
+                'jabatan' => '<span class="badge badge-primary-100 text-indigo font-weight-semibold px-2 py-1"><i class="icon-vcard mr-1"></i>' . e($item->jabatan) . '</span>',
+                'departemen' => '<span class="badge badge-light border-indigo text-indigo px-2.5 py-1 font-weight-semibold"><i class="icon-office mr-1 text-indigo-400"></i>' . $deptName . '</span>',
+                'foto' => '<div class="d-inline-block position-relative"><img src="' . $fotoUrl . '" class="rounded-circle shadow-sm border border-light" width="44" height="44" style="object-fit:cover;" alt="Foto"></div>',
+                'action' => $actionButtons
             ];
         });
 
         return response()->json([
             'draw' => $draw,
-            'recordsTotal' => $totalRecords,
+            'recordsTotal' => $status === 'trashed' ? $trashedCount : $totalRecords,
             'recordsFiltered' => $filteredRecords,
+            'activeCount' => $totalRecords,
+            'trashedCount' => $trashedCount,
             'data' => $formattedData,
         ]);
     }

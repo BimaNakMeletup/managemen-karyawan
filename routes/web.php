@@ -23,6 +23,7 @@ Route::post('logout', 'AuthController@logout')->name('logout');
 // Protected Routes (Karyawan Management)
 Route::group(['middleware' => ['auth']], function () {
     Route::get('karyawan/data', 'KaryawanController@data')->name('karyawan.data');
+    Route::post('karyawan/{id}/restore', 'KaryawanController@restore')->name('karyawan.restore');
     Route::get('karyawan/export-excel', 'KaryawanController@exportExcel')->name('karyawan.export-excel');
     Route::get('karyawan/export-pdf', 'KaryawanController@exportPdf')->name('karyawan.export-pdf');
     Route::resource('karyawan', 'KaryawanController');

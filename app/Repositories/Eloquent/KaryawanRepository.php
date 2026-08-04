@@ -42,9 +42,21 @@ class KaryawanRepository implements KaryawanRepositoryInterface
         return $karyawan->delete();
     }
 
-    public function getDatatableQuery($search = null, $orderColumn = 'id', $orderDir = 'desc')
+    public function restore($id)
     {
-        $query = $this->model->with('departemen');
+        $karyawan = $this->model->onlyTrashed()->findOrFail($id);
+        return $karyawan->restore();
+    }
+
+    public function getDatatableQuery($search = null, $orderColumn = 'id', $orderDir = 'desc', $status = 'active')
+    {
+        if ($status === 'trashed') {
+            $query = $this->model->onlyTrashed()->with('departemen');
+        } elseif ($status === 'all') {
+            $query = $this->model->withTrashed()->with('departemen');
+        } else {
+            $query = $this->model->with('departemen');
+        }
 
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
