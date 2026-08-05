@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return redirect()->route('karyawan.index');
+    return redirect()->route('login');
 });
 
 // Authentication Routes
@@ -20,11 +20,14 @@ Route::post('register', 'AuthController@register')->middleware('throttle:3,1');
 Route::post('logout', 'AuthController@logout')->name('logout');
 
 
-// Protected Routes (Karyawan Management)
+// Protected Routes (Karyawan & Task Management)
 Route::group(['middleware' => ['auth']], function () {
     Route::get('karyawan/data', 'KaryawanController@data')->name('karyawan.data');
     Route::post('karyawan/{id}/restore', 'KaryawanController@restore')->name('karyawan.restore');
     Route::get('karyawan/export-excel', 'KaryawanController@exportExcel')->name('karyawan.export-excel');
     Route::get('karyawan/export-pdf', 'KaryawanController@exportPdf')->name('karyawan.export-pdf');
     Route::resource('karyawan', 'KaryawanController');
+
+    // Task Management Routes
+    Route::resource('task', 'TaskController');
 });

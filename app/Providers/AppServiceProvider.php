@@ -17,6 +17,11 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\Contracts\KaryawanRepositoryInterface::class,
             \App\Repositories\Eloquent\KaryawanRepository::class
         );
+
+        $this->app->bind(
+            \App\Repositories\Contracts\TaskRepositoryInterface::class,
+            \App\Repositories\Eloquent\TaskRepository::class
+        );
     }
 
     /**

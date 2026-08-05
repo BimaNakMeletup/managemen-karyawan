@@ -156,10 +156,12 @@ class KaryawanService
                 ';
             }
 
+            $poinBadge = '<span class="badge badge-warning text-dark font-weight-bold ml-2" data-popup="tooltip" title="Total Poin Tugas Completed"><i class="icon-star-full2 text-warning-800 mr-1"></i>' . $item->total_poin . ' Pts</span>';
+
             return [
                 'id' => $item->id,
                 'nip' => '<span class="badge badge-light text-primary font-weight-bold p-2" style="font-family: SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size: 12px; letter-spacing: 0.5px;">' . e($item->nip) . '</span>',
-                'nama' => '<div class="font-weight-semibold text-dark">' . $namaEscaped . ($isTrashed ? ' <span class="badge badge-danger ml-1">Soft Deleted</span>' : '') . '</div>',
+                'nama' => '<div class="font-weight-semibold text-dark">' . $namaEscaped . $poinBadge . ($isTrashed ? ' <span class="badge badge-danger ml-1">Soft Deleted</span>' : '') . '</div>',
                 'email' => '<a href="mailto:' . e($item->email) . '" class="text-secondary"><i class="icon-mail5 mr-1 font-size-xs text-muted"></i>' . e($item->email) . '</a>',
                 'jabatan' => '<span class="badge badge-primary-100 text-indigo font-weight-semibold px-2 py-1"><i class="icon-vcard mr-1"></i>' . e($item->jabatan) . '</span>',
                 'departemen' => '<span class="badge badge-light border-indigo text-indigo px-2.5 py-1 font-weight-semibold"><i class="icon-office mr-1 text-indigo-400"></i>' . $deptName . '</span>',

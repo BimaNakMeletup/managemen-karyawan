@@ -111,3 +111,8 @@ Aplikasi sudah dapat diakses melalui browser di alamat:
 - `app/Http/Controllers/`: Controller penerima request (`KaryawanController.php`, `AuthController.php`).
 - `resources/views/`: File tampilan Blade UI.
 
+---
+
+## 📝 Lisensi
+
+Proyek ini dibuat untuk keperluan magang & pengembangan manajemen karyawan di bawah lisensi [MIT License](LICENSE).

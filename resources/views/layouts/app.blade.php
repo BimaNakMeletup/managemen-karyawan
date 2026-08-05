@@ -139,6 +139,12 @@
 								<span>Data Karyawan</span>
 							</a>
 						</li>
+						<li class="nav-item">
+							<a href="{{ route('task.index') }}" class="nav-link {{ request()->is('task*') ? 'active' : '' }}">
+								<i class="icon-list-numbered"></i>
+								<span>Manajemen Tugas</span>
+							</a>
+						</li>
 
 					</ul>
 				</div>
