@@ -113,6 +113,3 @@ Aplikasi sudah dapat diakses melalui browser di alamat:
 
 ---
 
-## 📝 Lisensi
-
-Proyek ini dibuat untuk keperluan magang & pengembangan manajemen karyawan di bawah lisensi [MIT License](LICENSE).

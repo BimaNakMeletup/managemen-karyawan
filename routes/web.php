@@ -30,4 +30,9 @@ Route::group(['middleware' => ['auth']], function () {
 
     // Task Management Routes
     Route::resource('task', 'TaskController');
+
+
+
+    // Laravel Log Viewer Route
+    Route::get('logs', ['uses' => '\Rap2hpoutre\LaravelLogViewer\LogViewerController@index', 'namespace' => ''])->name('logs.index');
 });

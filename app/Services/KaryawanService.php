@@ -33,8 +33,9 @@ class KaryawanService
         DB::beginTransaction();
         try {
             if ($fotoFile) {
+                $folder = 'karyawan/' . date('Y/m/d');
                 $filename = time() . '_' . uniqid() . '.' . $fotoFile->getClientOriginalExtension();
-                $path = $fotoFile->storeAs('karyawan', $filename, 'public');
+                $path = $fotoFile->storeAs($folder, $filename, 'public');
                 $data['foto'] = $path;
             }
 
@@ -70,8 +71,9 @@ class KaryawanService
                 if ($existing->foto && Storage::disk('public')->exists($existing->foto)) {
                     Storage::disk('public')->delete($existing->foto);
                 }
+                $folder = 'karyawan/' . date('Y/m/d');
                 $filename = time() . '_' . uniqid() . '.' . $fotoFile->getClientOriginalExtension();
-                $path = $fotoFile->storeAs('karyawan', $filename, 'public');
+                $path = $fotoFile->storeAs($folder, $filename, 'public');
                 $data['foto'] = $path;
             }
 
